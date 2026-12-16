@@ -1,6 +1,6 @@
 {
   "name": "@ladamczyk/check-target",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Suggest the latest safe TypeScript target from Browserslist coverage, threshold, and engine support caveats.",
   "keywords": [
     "cli",
