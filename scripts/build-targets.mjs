@@ -282,7 +282,7 @@ function extractCompatLinks(compat) {
   };
 }
 
-function extractSupport(entry) {
+export function extractSupport(entry) {
   const list = Array.isArray(entry) ? entry : [entry];
   let full = null;
   let partial = null;
@@ -311,6 +311,27 @@ function extractSupport(entry) {
   }
 
   return { full, partial, implUrl };
+}
+
+export function pickEffectiveSupport(support) {
+  if (!support.partial) {
+    return { effectiveVer: support.full, partialCaveat: null };
+  }
+  if (!support.full || cmpVer(support.partial.version, support.full) < 0) {
+    const baseNote = support.partial.note ?? '';
+    const note = support.full
+      ? `${baseNote ? `${baseNote} ` : ''}(full support in ${support.full.raw}+)`
+      : support.partial.note;
+    return {
+      effectiveVer: support.partial.version,
+      partialCaveat: {
+        version: support.partial.version.raw,
+        ...(note ? { note } : {}),
+        ...(support.partial.implUrl ? { implUrl: support.partial.implUrl } : {}),
+      },
+    };
+  }
+  return { effectiveVer: support.full, partialCaveat: null };
 }
 
 function getBcdNode(featurePath) {
@@ -361,18 +382,18 @@ export function buildTargetsDataset() {
         const compat = getBcdNode(feat.path)?.__compat;
         const compatLinks = extractCompatLinks(compat);
         const support = extractSupport(compat?.support?.[bcdKey]);
-        const effectiveVer = support.full ?? support.partial?.version ?? null;
+        const { effectiveVer, partialCaveat } = pickEffectiveSupport(support);
 
-        if (!support.full && support.partial && agent !== 'ie') {
-          const sourceUrl = support.partial.implUrl ?? compatLinks.mdnUrl ?? compatLinks.specUrl;
+        if (partialCaveat && agent !== 'ie') {
+          const sourceUrl = partialCaveat.implUrl ?? compatLinks.mdnUrl ?? compatLinks.specUrl;
           specCaveats.push({
             feature: feat.label,
             kind: feat.kind,
             agent,
             status: 'partial',
-            version: support.partial.version.raw,
+            version: partialCaveat.version,
             bcdPath: feat.path,
-            ...(support.partial.note ? { note: support.partial.note } : {}),
+            ...(partialCaveat.note ? { note: partialCaveat.note } : {}),
             ...(sourceUrl ? { sourceUrl } : {}),
             ...compatLinks,
           });

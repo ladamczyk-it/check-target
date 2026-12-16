@@ -250,3 +250,31 @@ describe('CLI run()', () => {
     expect(badThreshold.stderr).toContain('Threshold must be between 0 and 100');
   });
 });
+
+describe('build-targets partial + full BCD handling', () => {
+  it('uses earliest partial version when full support lands in a later version', async () => {
+    const scriptUrl = new URL('../scripts/build-targets.mjs', import.meta.url).href;
+    const mod = (await import(scriptUrl)) as {
+      extractSupport: (entry: unknown) => unknown;
+      pickEffectiveSupport: (support: unknown) => {
+        effectiveVer: { raw: string } | null;
+        partialCaveat: { version: string; note?: string; implUrl?: string } | null;
+      };
+    };
+
+    const support = mod.extractSupport([
+      { version_added: '27' },
+      {
+        version_added: '15',
+        partial_implementation: true,
+        notes:
+          'Buggy in multi-module graphs (see <a href="https://webkit.org/b/242740">bug 242740</a>).',
+      },
+    ]);
+    const picked = mod.pickEffectiveSupport(support);
+    expect(picked.effectiveVer?.raw).toBe('15');
+    expect(picked.partialCaveat?.version).toBe('15');
+    expect(picked.partialCaveat?.note).toContain('(full support in 27+)');
+    expect(picked.partialCaveat?.implUrl).toBe('https://webkit.org/b/242740');
+  });
+});
