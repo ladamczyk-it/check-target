@@ -61,9 +61,9 @@
   },
   "dependencies": {
     "@ladamczyk/qoq-utils": "7.8.1",
-    "browserslist": "^4.25.0",
+    "browserslist": "4.29.6",
     "cac": "7.1.1",
-    "caniuse-lite": "^1.0.30001800",
+    "caniuse-lite": "1.0.30001834",
     "picocolors": "1.1.1"
   },
   "devDependencies": {
@@ -75,14 +75,14 @@
     "@ladamczyk/qoq-jscpd": "7.8.1",
     "@ladamczyk/qoq-knip": "7.8.1",
     "@ladamczyk/qoq-prettier-with-json-sort": "7.8.1",
-    "@mdn/browser-compat-data": "^6.0.0",
+    "@mdn/browser-compat-data": "8.1.13",
     "@types/node": "^22",
     "@vitest/coverage-v8": "5.1.2",
     "dotenv": "18.0.10",
     "husky": "9.1.7",
     "npm-run-all2": "9.1.0",
     "rimraf": "6.1.5",
-    "rolldown": "1.5.0",
+    "rolldown": "1.5.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
