@@ -1,9 +1,61 @@
 ---
-title: Introduction
+sidebar_label: 'Introduction'
+sidebar_position: 1
+title: 'Browserslist to TypeScript target advisor'
+description: 'Suggest the latest safe TypeScript compilerOptions.target from Browserslist coverage, configurable thresholds, and MDN browser-compat-data caveats.'
+keywords:
+  [typescript target, browserslist, tsconfig, mdn browser-compat-data, es2024, ci quality gate]
 ---
+
+import styles from '@internal/docusaurus-theme/github-button.module.css';
+
+<a
+  href="https://github.com/ladamczyk-it/check-target"
+  target="_blank"
+  rel="noopener noreferrer"
+  className={styles.githubButton}
+>
+  <span aria-hidden="true" className={styles.githubButtonIcon} />
+  <span>GitHub</span>
+</a>
+
+# Check Target
+
+Check Target resolves your project's `browserslist` against MDN compatibility data (`@mdn/browser-compat-data`) and `caniuse-lite` market share to suggest the highest safe TypeScript `compilerOptions.target` (`ES5`, `ES2015`–`ES2025`) meeting your coverage threshold (default `95%`).
 
 > Content is verified against **`@ladamczyk/check-target` v0.1.0**.
 
-`check-target` suggests the latest safe TypeScript `compilerOptions.target` for your supported browsers based on Browserslist coverage, a configurable threshold (default `95%`), and MDN `browser-compat-data` caveats.
+## Installation
 
-The latest target compatibility matrix is published at [`/targets.json`](/targets.json) and synced on `npm install` via `postinstall` (with an offline fallback bundled inside the package).
+Run it directly with no install:
+
+```bash
+npx -y @ladamczyk/check-target
+```
+
+Or add it as a dev dependency for CI gates and the [JavaScript API](./javascript-api.md):
+
+```bash
+npm install --save-dev @ladamczyk/check-target
+```
+
+During `npm install`, `postinstall` fetches the latest target compatibility matrix from [`https://check-target.adamczyk.ovh/targets.json`](https://check-target.adamczyk.ovh/targets.json). If the network is unavailable or `--ignore-scripts` is passed, it falls back seamlessly to the snapshot bundled in the package.
+
+## How it works
+
+1. **UI-project detection:** By default, checks run only when a `browserslist` config exists (`package.json`, `.browserslistrc`, or `BROWSERSLIST`). Backend/Node projects without `browserslist` skip cleanly (`exit 0`) unless you pass `--query`, `--config`, `--global`, `--region`, or `--stats`.
+2. **Threshold selection:** Evaluates `ES2025` down to `ES5` and selects the highest target covering ≥ `--threshold`% of your `browserslist` audience (or global/regional traffic in `--global` / `--region` mode).
+3. **`tsconfig.json` & toolchain inspection:** Compares the suggested target against `compilerOptions.target` and `lib` (supporting JSONC comments and relative `extends`), detects `noEmit: true` + bundlers (`vite`, `esbuild`, `rolldown`, `@swc/core`, `webpack`, etc.), and checks `engines.node`.
+4. **Caveats & source links:** Explains dropped tail browsers, conservative opaque engines (`op_mini`, `and_uc`, `and_qq`, `baidu`, `kaios`), next-target blockers, partial-support notes (e.g. Safari `top-level await`), and cites MDN / TC39 / WebKit bug URLs directly.
+
+## Quick examples
+
+```bash
+npx -y @ladamczyk/check-target                 # analyze current project
+npx -y @ladamczyk/check-target --check         # exit 1 if tsconfig exceeds safe target
+npx -y @ladamczyk/check-target --threshold 98  # require 98% audience coverage
+npx -y @ladamczyk/check-target --json          # structured JSON for scripts & AI agents
+npx -y @ladamczyk/check-target --refresh       # re-sync targets.json from check-target.adamczyk.ovh
+```
+
+See [Command line](./cli.md) for all flags, [Sources & caveats](./sources-and-caveats.md) for the live `targets.json` pipeline, and [JavaScript API](./javascript-api.md) for programmatic usage.
