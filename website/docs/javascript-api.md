@@ -63,7 +63,7 @@ Suggested: ES2024
 Syntax-only: ES2024
 Check status: lagging true
 Sources: {
-  bcd: 'https://github.com/mdn/browser-compat-data/releases/tag/v6.1.5',
+  bcd: 'https://github.com/mdn/browser-compat-data/releases/tag/v8.1.13',
   caniuse: 'https://caniuse.com/',
   browserslist: 'https://github.com/browserslist/browserslist',
   tsconfigTarget: 'https://www.typescriptlang.org/tsconfig/#target',

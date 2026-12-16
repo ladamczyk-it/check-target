@@ -1,50 +1,51 @@
 # Check Target
 
-> Check Target (`@ladamczyk/check-target`, v1.0.0) is a CLI and TypeScript/JavaScript library for frontend and full-stack developers that matches TypeScript `compilerOptions.target` (`ES5`, `ES2015`–`ES2025`) to Browserslist coverage, configurable thresholds (default `95%`), and MDN `@mdn/browser-compat-data` caveats. It inspects `tsconfig.json` and `package.json` for CI quality gates and cites MDN, TC39, and browser bug sources.
+> Check Target (`@ladamczyk/check-target`, v1.0.1) is a CLI and ESM TypeScript/JavaScript library for frontend and full-stack developers that matches TypeScript `compilerOptions.target` (`ES5`, `ES2015`–`ES2025`) to Browserslist coverage, configurable thresholds (default `95%`), and MDN `@mdn/browser-compat-data` caveats. It inspects `tsconfig.json` and `package.json` for CI quality gates, outputs structured JSON for scripts and AI agents, and cites MDN, TC39, and browser bug sources.
 
 Full docs: https://check-target.adamczyk.ovh/llms-full.txt (each page also as Markdown at <page URL>.md)
 
 Run without installing via `npx -y @ladamczyk/check-target`, or install as a dev dependency with `npm install --save-dev @ladamczyk/check-target`. Requires Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` (ESM-only, `"type": "module"`).
 
-CLI usage: `check-target [dir] [options]` (`[dir]` defaults to `process.cwd()`). Main options:
+Basic CLI call: `check-target [dir] [options]` (`[dir]` defaults to `process.cwd()`). Main options:
 
 - `-t, --threshold <pct>` (default `95`, `0 < pct <= 100`): minimum browser coverage percentage.
 - `-q, --query <query>`, `-c, --config <path>`, `-e, --env <name>`: override project Browserslist config or select a named environment without editing files.
 - `-r, --region <code|global>` (default `global`), `-g, --global`, `-s, --stats <path>`: evaluate regional `caniuse-lite` traffic (`PL`, `US`, etc.), global traffic, or custom `browserslist-stats.json`.
 - `--check`: CI gate; exits `1` if `tsconfig.json` `target` or highest ES `lib` exceeds `suggestedTarget`.
 - `--strict`: with `--check`, also exits `1` if `tsconfig.json` lags behind `suggestedTarget`.
-- `--json`: prints `ICheckTargetResult` JSON to `stdout` without ANSI colors.
+- `--json`: emits `ICheckTargetResult` JSON to `stdout` without ANSI colors.
 - `--refresh`: fetches latest `targets.json` from `https://check-target.adamczyk.ovh/targets.json` (or `CHECK_TARGET_URL`, 4 s timeout) before evaluating.
 - `-h, --help`, `-v, --version`: print usage or version and exit `0`.
 
-Config files and data sources: Check Target has no dedicated config file. It reads project Browserslist config (`package.json`, `.browserslistrc`, `browserslist`, or `BROWSERSLIST`), `tsconfig.json` (JSONC comments, trailing commas, relative `extends` up to depth 5), and `package.json` (bundlers and `engines.node`). The `targets.json` matrix (built in CI from `@mdn/browser-compat-data`) resolves in order: remote `--refresh` (`refreshed`), `<packageRoot>/lib/targets.json` (`downloaded`, synced on `postinstall`), `$XDG_CACHE_HOME/check-target/targets.json` (`cache`), and bundled `<packageRoot>/lib/targets.fallback.json` (`fallback`). Env vars: `CHECK_TARGET_URL`, `CHECK_TARGET_SKIP_POSTINSTALL=1`, `XDG_CACHE_HOME`, `BROWSERSLIST`.
+Config files and datasets: Check Target has no dedicated config file. It reads project Browserslist config (`package.json` `"browserslist"`, `.browserslistrc`, `browserslist`, or `BROWSERSLIST`), `tsconfig.json` (JSONC comments, trailing commas, relative `extends` up to depth 5), and `package.json` (bundlers and `engines.node`). The `targets.json` matrix (built in CI from `@mdn/browser-compat-data`) resolves in order: remote `--refresh` (`refreshed`), `<packageRoot>/lib/targets.json` (`downloaded`, synced on `postinstall`), `$XDG_CACHE_HOME/check-target/targets.json` (`cache`), and bundled `<packageRoot>/lib/targets.fallback.json` (`fallback`). Env vars: `CHECK_TARGET_URL`, `CHECK_TARGET_SKIP_POSTINSTALL=1`, `XDG_CACHE_HOME`, `BROWSERSLIST`.
 
 Exit codes:
 
 - `0`: analysis succeeded; `--check` passed (`ok`, `lagging` without `--strict`, `no-tsconfig`); skipped cleanly with no Browserslist config (`no-browserslist`); or `--help` / `--version`.
-- `1`: `--check` failed (`unsafe`: `tsconfig.json` `target` or highest ES `lib` exceeds `suggestedTarget`); `--check --strict` failed (`lagging`); or invalid args/runtime error (e.g. `--threshold 0` or `150`, invalid query, missing dataset).
+- `1`: `--check` failed (`unsafe`: `tsconfig.json` `target` or highest ES `lib` exceeds `suggestedTarget`); `--check --strict` failed (`lagging`); or invalid arguments/runtime error (e.g., `--threshold 0` or `150`, invalid query, missing dataset).
 
 JavaScript and TypeScript API (`import { analyzeTarget, formatHumanReport, run } from '@ladamczyk/check-target'`):
 
 - `analyzeTarget(options?: ICheckTargetOptions): Promise<ICheckTargetResult>`: runs Browserslist, MDN BCD, and `tsconfig.json` analysis (all CLI options plus `cwd` and `url`).
-- `formatHumanReport(result: ICheckTargetResult, opts?: IFormatOptions): string`: renders the CLI report (`{ color: boolean }` toggles ANSI colors and OSC 8 links).
+- `formatHumanReport(result: ICheckTargetResult, opts?: IFormatOptions): string`: renders the CLI report (`{ color: boolean }` toggles ANSI colors and OSC 8 hyperlinks).
 - `run(argv: string[]): Promise<IRunOutput>`: runs CLI parsing in-process, returning `{ stdout, stderr, code }`.
 
 Limits and gotchas:
 
-- UI-project guard: without a Browserslist config or `--query`/`--config`/`--global`/`--region`/`--stats`, Check Target skips with `exit 0` (`mode: 'skipped'`) even with `--check`—safe in mixed monorepos.
-- Syntax vs. APIs: TypeScript `target` downlevels syntax only; built-in APIs require runtime support or polyfills. `suggestedTarget` requires syntax + APIs; `syntaxSafeTarget` tracks syntax only.
-- `tsconfig.json` inspection does not spawn `tsc` and skips non-relative `extends` (e.g. `@tsconfig/recommended`); effective rank is `max(target, highest ES lib)`, defaulting to `ES5`.
+- UI-project guard: without a Browserslist config or `--query`/`--config`/`--global`/non-`global` `--region`/`--stats`, Check Target skips with exit `0` (`mode: 'skipped'`) even with `--check`—safe in mixed monorepos.
+- Coverage modes: `config-relative` normalizes coverage to `100%` of the matched Browserslist audience, whereas `global`, `region`, and `custom-stats` score against total market share across all `caniuse-lite` browsers.
+- Syntax vs. APIs: TypeScript `target` downlevels syntax only; built-in APIs require matching `lib` plus runtime support or polyfills. `suggestedTarget` requires syntax + APIs; `syntaxSafeTarget` tracks syntax only.
+- `tsconfig.json` inspection does not spawn `tsc` and ignores non-relative `extends` (e.g., `@tsconfig/recommended`); effective rank is `max(target, highest ES lib)` (`ESNext`/`Latest`/`LatestStandard` = `9999`), defaulting to `ES5` when omitted.
 - `noEmit: true` + bundlers (`vite`, `esbuild`, `rolldown`, `@swc/core`, `webpack`, `parcel`, `@rspack/core`, `tsup`, `unbuild`): warns that the bundler controls emitted JS syntax while `tsconfig.json` gates typechecking.
-- `--strict` without `--check` never exits `1`.
+- `--strict` without `--check` never exits `1` (`strict: true` in `analyzeTarget` sets `checkStatus.passed = false` for `lagging`).
 - Opaque engines (`op_mini`, `and_uc`, `and_qq`, `baidu`, `kaios`) lack MDN BCD mappings and count conservatively as unsupported (`opaque-engine`).
-- Partial support uses the earliest BCD `partial_implementation` version as baseline with a `partial` caveat and bug/MDN link (e.g. Safari 15 `top-level await`).
-- Staleness warnings fire when `targets.json` is > 30 days old (run `--refresh`) or `caniuse-lite` is > 180 days old (run `npx update-browserslist-db`).
+- Partial support uses the earliest BCD `partial_implementation` version as baseline with a `partial` caveat and bug/MDN link (e.g., Safari 15 `top-level await`).
+- Staleness warnings fire when `targets.json` is > 30 days old (run `--refresh`) or `caniuse-lite` is > 180 days old (run `npx update-browserslist-db`); air-gapped CI can use `CHECK_TARGET_SKIP_POSTINSTALL=1` or `--ignore-scripts`.
 
 ## Docs
 
 - [Browserslist to TypeScript target advisor](https://check-target.adamczyk.ovh/docs/): Suggest the latest safe TypeScript `compilerOptions.target` from Browserslist coverage, configurable thresholds, and MDN browser-compat-data caveats, with install and CLI examples.
-- [Check Target CLI options and exit codes](https://check-target.adamczyk.ovh/docs/cli): Reference for Check Target CLI options, Browserslist query overrides, global and regional modes, JSON output, and CI exit codes.
+- [Check Target CLI options and exit codes](https://check-target.adamczyk.ovh/docs/cli): How to use Check Target CLI options, Browserslist overrides, global and regional modes, JSON output, and `tsconfig.json` CI exit codes.
 - [Check Target MDN BCD sources, targets.json, and caveats](https://check-target.adamczyk.ovh/docs/sources-and-caveats): How Check Target builds `targets.json` from MDN browser-compat-data, resolves offline fallbacks, handles partial browser support, and tracks caveats.
 - [Check Target JavaScript and TypeScript API](https://check-target.adamczyk.ovh/docs/javascript-api): How to use the Check Target ESM JavaScript and TypeScript API with `analyzeTarget`, `formatHumanReport`, `run`, `ICheckTargetOptions`, and `ICheckTargetResult`.
 - [Check Target CI gates and tsconfig.json inspection](https://check-target.adamczyk.ovh/docs/ci-and-tsconfig): How Check Target inspects `tsconfig.json`, skips non-UI packages cleanly, and enforces safe TypeScript targets in CI with `--check` and `--strict`.
@@ -57,4 +58,4 @@ Limits and gotchas:
 - [GitHub repository](https://github.com/ladamczyk-it/check-target): Source code, issues, and release changelog.
 - [npm package](https://www.npmjs.com/package/@ladamczyk/check-target): Published `@ladamczyk/check-target` releases on npm.
 - [Author's tools](https://adamczyk.ovh/llms.txt): hub llms.txt listing qoq and its sibling tools
-- [qoq](https://qoq.adamczyk.ovh/): Code-quality orchestrator that runs Check Target alongside linting, formatting, and dead-code checks as a TypeScript target quality gate for UI projects.
+- [qoq](https://qoq.adamczyk.ovh/): Code-quality orchestrator that runs Check Target as a TypeScript target quality gate on UI projects alongside linting, formatting, and dead-code checks, skipping non-UI packages automatically.

@@ -57,7 +57,7 @@ Skipped: no browserslist config found (checks apply only to UI projects with bro
   • No browserslist configuration found; pass --query, --config, --global, --region, or --stats to run without a project browserslist.
 
 Sources
-  MDN BCD v6.1.5: https://github.com/mdn/browser-compat-data/releases/tag/v6.1.5
+  MDN BCD v8.1.13: https://github.com/mdn/browser-compat-data/releases/tag/v8.1.13
   Can I Use / Browserslist: https://caniuse.com/
   TypeScript target docs: https://www.typescriptlang.org/tsconfig/#target
   Targets feed: https://check-target.adamczyk.ovh/targets.json

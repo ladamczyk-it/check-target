@@ -2,7 +2,7 @@
 sidebar_label: 'Command line'
 sidebar_position: 2
 title: 'Check Target CLI options and exit codes'
-description: 'Reference for Check Target CLI options, Browserslist query overrides, global and regional modes, JSON output, and CI exit codes.'
+description: 'How to use Check Target CLI options, Browserslist overrides, global and regional modes, JSON output, and tsconfig.json CI exit codes.'
 keywords:
   [
     check-target cli,
@@ -66,34 +66,34 @@ npx -y @ladamczyk/check-target
 Suggested TypeScript target: ES2024 (threshold >= 95%, mode: config-relative, region: global)
 
 Coverage
-  Within browserslist: 100.00% (list total: 77.45% in global)
-  Global traffic:      77.45%
+  Within browserslist: 100.00% (list total: 23.14% in global)
+  Global traffic:      23.14%
 
 Project tsconfig.json
   Current target: ES2023 [CAN UPGRADE] — tsconfig.json (ES2023) is conservative; you can safely upgrade to ES2024.
   Configured lib: DOM, ES2023
 
-Supported browsers (5 families)
-  Chrome: 158, 157, 156, 155, 154
-  Edge: 158, 157, 156
-  Chrome for Android: 158
-  Safari on iOS: 26.2, 18.5-18.7
-  Opera Mobile: 80
+Supported browsers (3 families)
+  Chrome: 159, 158, 157, 156, 155, 154
+  Edge: 159, 158, 157, 156
+  Safari on iOS: 18.5-18.7
 
 Caveats & details
   • TypeScript "target" (ES2024) only downlevels syntax; built-in APIs require matching "lib" plus runtime support or polyfills.
   • tsconfig.json sets "noEmit": true with vite — your bundler controls emitted JS syntax, while tsconfig target/lib gates typechecking.
-  • Next target ES2025 reached 85.24% (blocked by: Safari on iOS 26.2 (8.10%), Safari on iOS 18.5-18.7 (4.90%), Opera Mobile 80 (1.76%); key feature: RegExp modifiers).
+  • Next target ES2025 reached 91.96% (blocked by: Safari on iOS 18.5-18.7 (8.04%); key feature: RegExp modifiers).
 
 Sources
+  ES2024 (Promise.withResolvers): https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers
+  ES2024 (RegExp /v flag): https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicodeSets
   ES2024 (Object.groupBy): https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy
   ES2025 blocker (RegExp modifiers): https://developer.mozilla.org/docs/Web/JavaScript/Reference/Regular_expressions/Modifier
-  MDN BCD v6.1.5: https://github.com/mdn/browser-compat-data/releases/tag/v6.1.5
+  MDN BCD v8.1.13: https://github.com/mdn/browser-compat-data/releases/tag/v8.1.13
   Can I Use / Browserslist: https://caniuse.com/
   TypeScript target docs: https://www.typescriptlang.org/tsconfig/#target
   Targets feed: https://check-target.adamczyk.ovh/targets.json
 
-Dataset: downloaded (BCD 6.1.5, generated 2026-12-16)
+Dataset: downloaded (BCD 8.1.13, generated 2026-12-16)
 ```
 
 When syntax features alone qualify for a higher target than built-in APIs, the header also adds a `Syntax-only target` line. See [Target selection](./target-selection.md) for details.
@@ -118,12 +118,12 @@ npx -y @ladamczyk/check-target --query "chrome >= 154, edge >= 156, and_chr 158,
 Suggested TypeScript target: ES2025 (threshold >= 95%, mode: config-relative, region: global)
 
 Coverage
-  Within browserslist: 98.24% (list total: 54.12% in global)
-  Global traffic:      53.17%
+  Within browserslist: 98.37% (list total: 67.65% in global)
+  Global traffic:      66.55%
 
 Caveats & details
   • TypeScript "target" (ES2025) only downlevels syntax; built-in APIs require matching "lib" plus runtime support or polyfills.
-  • Dropped under threshold allowance: Opera Mobile 80 (1.76%).
+  • Dropped under threshold allowance: Opera Mobile 80 (1.63%).
 ```
 
 ## How do I evaluate global, regional, or custom-stats traffic?
@@ -141,10 +141,11 @@ npx -y @ladamczyk/check-target --stats ./browserslist-stats.json --threshold 95
 ```
 
 ```text
-Suggested TypeScript target: ES2022 (threshold >= 95%, mode: global, region: PL)
+Suggested TypeScript target: ES2022 (threshold >= 95%, mode: global, region: global)
+Syntax-only target: ES2023 (APIs require runtime/polyfill check)
 
 Coverage
-  Global traffic:      95.40%
+  Global traffic:      96.14%
 ```
 
 ## How do I get machine-readable JSON output?
@@ -164,10 +165,10 @@ npx -y @ladamczyk/check-target --threshold 98 --json
   "mode": "config-relative",
   "region": "global",
   "queryUsed": "project config",
-  "configCoveragePct": 77.45,
-  "globalCoveragePct": 77.45,
+  "configCoveragePct": 23.14,
+  "globalCoveragePct": 23.14,
   "targetCoverageInConfigPct": 100,
-  "targetGlobalCoveragePct": 77.45,
+  "targetGlobalCoveragePct": 23.14,
   "checkStatus": {
     "passed": true,
     "status": "lagging",

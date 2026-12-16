@@ -30,7 +30,7 @@ The active `mode` in the report header and `--json` output determines both the b
 | `custom-stats`    | `--stats <path>` is passed.                                                                                       | All `caniuse-lite` browsers.          | Usage shares from the custom `browserslist-stats.json` file.           |
 | `skipped`         | No local `browserslist` config and no explicit override flag.                                                     | None.                                 | None (exits `0`).                                                      |
 
-In `config-relative` mode, coverage is relative to your own Browserslist audience: if your Browserslist covers `77.45%` of global traffic and `ES2024` supports every browser in that list, `Within browserslist` is `100.00%` while `Global traffic` is `77.45%`.
+In `config-relative` mode, coverage is relative to your own Browserslist audience: if your Browserslist covers `23.14%` of global traffic and `ES2024` supports every browser in that list, `Within browserslist` is `100.00%` while `Global traffic` is `23.14%`.
 
 Compare `config-relative` mode at `--threshold 100` vs. `--threshold 95` on the same project (`chrome >= 154, edge >= 156, and_chr 158, op_mob 80`):
 
@@ -42,14 +42,14 @@ npx -y @ladamczyk/check-target --query "chrome >= 154, edge >= 156, and_chr 158,
 Suggested TypeScript target: ES2024 (threshold >= 100%, mode: config-relative, region: global)
 
 Coverage
-  Within browserslist: 100.00% (list total: 54.12% in global)
-  Global traffic:      54.12%
+  Within browserslist: 100.00% (list total: 67.65% in global)
+  Global traffic:      67.65%
 
 Caveats & details
-  • Next target ES2025 reached 98.24% (blocked by: Opera Mobile 80 (1.76%); key feature: ...).
+  • Next target ES2025 reached 98.37% (blocked by: Opera Mobile 80 (1.63%); key feature: RegExp.escape).
 ```
 
-Lowering the threshold to `95%` allows the `1.76%` Opera Mobile tail to be dropped, promoting the suggestion to `ES2025`:
+Lowering the threshold to `95%` allows the `1.63%` Opera Mobile tail to be dropped, promoting the suggestion to `ES2025`:
 
 ```bash
 npx -y @ladamczyk/check-target --query "chrome >= 154, edge >= 156, and_chr 158, op_mob 80" --threshold 95
@@ -59,11 +59,11 @@ npx -y @ladamczyk/check-target --query "chrome >= 154, edge >= 156, and_chr 158,
 Suggested TypeScript target: ES2025 (threshold >= 95%, mode: config-relative, region: global)
 
 Coverage
-  Within browserslist: 98.24% (list total: 54.12% in global)
-  Global traffic:      53.17%
+  Within browserslist: 98.37% (list total: 67.65% in global)
+  Global traffic:      66.55%
 
 Caveats & details
-  • Dropped under threshold allowance: Opera Mobile 80 (1.76%).
+  • Dropped under threshold allowance: Opera Mobile 80 (1.63%).
 ```
 
 ## Why does `syntaxSafeTarget` differ from `suggestedTarget`?
@@ -76,11 +76,11 @@ Each ECMAScript edition in `targets.json` tracks two version matrices per browse
 Because browsers sometimes implement an edition's syntax before every built-in method (or vice versa), `syntaxSafeTarget` can be higher than `suggestedTarget`. When that happens, `check-target` prints an additional header line and caveat:
 
 ```bash
-npx -y @ladamczyk/check-target --query "defaults"
+npx -y @ladamczyk/check-target --global --region PL --threshold 95
 ```
 
 ```text
-Suggested TypeScript target: ES2023 (threshold >= 95%, mode: config-relative, region: global)
+Suggested TypeScript target: ES2023 (threshold >= 95%, mode: global, region: PL)
 Syntax-only target: ES2024 (APIs require runtime/polyfill check)
 
 Caveats & details
@@ -106,14 +106,14 @@ Whenever `suggestedTarget` is below `ES2025`, `check-target` evaluates the next 
 - `blockingFeatures`: the exact MDN BCD features responsible for blocking those browsers, along with their MDN, TC39 spec, or bug tracker URLs.
 
 ```bash
-npx -y @ladamczyk/check-target --query "chrome >= 154, edge >= 156, and_chr 158, ios_saf >= 18.5, op_mob 80"
+npx -y @ladamczyk/check-target --query "chrome 154-159, edge 156-159, ios_saf 18.5-18.7"
 ```
 
 ```text
 Suggested TypeScript target: ES2024 (threshold >= 95%, mode: config-relative, region: global)
 
 Caveats & details
-  • Next target ES2025 reached 85.24% (blocked by: Safari on iOS 26.2 (8.10%), Safari on iOS 18.5-18.7 (4.90%), Opera Mobile 80 (1.76%); key feature: RegExp modifiers).
+  • Next target ES2025 reached 91.96% (blocked by: Safari on iOS 18.5-18.7 (8.04%); key feature: RegExp modifiers).
 
 Sources
   ES2025 blocker (RegExp modifiers): https://developer.mozilla.org/docs/Web/JavaScript/Reference/Regular_expressions/Modifier

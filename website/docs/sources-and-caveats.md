@@ -53,7 +53,7 @@ npx -y @ladamczyk/check-target --refresh --query "defaults"
 ```
 
 ```text
-Dataset: refreshed (BCD 6.1.5, generated 2026-12-16)
+Dataset: refreshed (BCD 8.1.13, generated 2026-12-16)
 ```
 
 ## Which ECMAScript features and browsers are in the target matrix?
@@ -107,7 +107,7 @@ npx -y @ladamczyk/check-target --query "safari >= 15"
 
 ```text
 Caveats & details
-  • ES2022 partial support: top-level await in Safari 15 — Buggy in multi-module graphs (full support in 27+) (source).
+  • ES2023 partial support: top-level await in Safari 15 — Doesn't support multiple modules simultaneously importing a module containing a top-level await (see bug 242740). (full support in 27+) (source).
 
 Sources
   top-level await (Safari): https://webkit.org/b/242740
@@ -120,7 +120,7 @@ Every report inspects your project context, browser list, and dataset freshness 
 - **Syntax (`target`) vs. APIs (`lib` / polyfills):** `tsc`'s `compilerOptions.target` downlevels JavaScript syntax only. Built-in methods such as `Object.groupBy`, `Promise.withResolvers`, and `Array.prototype.toSorted` require runtime support or polyfills in addition to matching `lib` entries.
 - **`noEmit: true` + bundlers:** When `tsconfig.json` sets `"noEmit": true` and `package.json` lists a bundler (`vite`, `esbuild`, `rolldown`, `@swc/core`, `webpack`, `parcel`, `@rspack/core`, `tsup`, or `unbuild`), `check-target` reminds you that the bundler controls emitted JavaScript downleveling while `tsconfig.json` `target`/`lib` gates typechecking.
 - **Node.js `engines.node` baseline:** When `package.json` declares `engines.node`, `check-target` compares it against the suggested target's Node.js minimum version (`minVersions.nodejs`) and warns if `engines.node` is lower (or notes that browser thresholds do not validate server-only Node APIs).
-- **Dropped tail browsers:** Lists up to the top 5 browser versions dropped within your threshold allowance (for example `Dropped under threshold allowance: Opera Mobile 80 (1.76%).`).
+- **Dropped tail browsers:** Lists up to the top 5 browser versions dropped within your threshold allowance (for example `Dropped under threshold allowance: Opera Mobile 80 (1.63%).`).
 - **Opaque / unmapped engines:** Browserslist agents without clean MDN BCD engine mappings (such as `op_mini`, `and_uc`, `and_qq`, `baidu`, `kaios`) are counted conservatively as unsupported (`reason: 'opaque-engine'`) in threshold math and reported explicitly.
 - **Next-target blockers:** Whenever the suggested target is below `ES2025`, `check-target` reports the exact percentage the next higher target achieved, the top blocking browser versions, and the key blocking feature with its MDN or TC39 spec URL.
 
