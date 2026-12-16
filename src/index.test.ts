@@ -89,13 +89,7 @@ describe('analyzeTarget', () => {
   it('reports iOS Safari RegExp modifier gap as blocker for ES2025', async () => {
     const dir = makeTempProject({
       'package.json': JSON.stringify({
-        browserslist: [
-          'chrome >= 154',
-          'edge >= 156',
-          'and_chr 158',
-          'ios_saf >= 18.5',
-          'op_mob 80',
-        ],
+        browserslist: ['chrome 154-159', 'edge 156-159', 'ios_saf 18.5-18.7'],
       }),
     });
 
