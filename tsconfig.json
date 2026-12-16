@@ -16,7 +16,7 @@
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "target": "es2023",
+    "target": "es2024",
     "rootDir": ".",
     "outDir": "./lib"
   },
