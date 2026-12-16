@@ -1,0 +1,67 @@
+# Regenerates a Tool's Docs site on release tags. cli-template holds the example site, so its tags never run this.
+when:
+  - event: tag
+    evaluate: 'CI_REPO_NAME != "cli-template"'
+
+# Full history and every tag: update-docs.sh diffs <stamp>..<tag>, and both refs must exist.
+clone:
+  - name: clone
+    image: woodpeckerci/plugin-git
+    settings:
+      partial: false
+      depth: 0
+      tags: true
+
+steps:
+  # One trust level per step: each holds only the token its phase needs, and update-docs.sh refuses the others.
+  # Holds only the Verdaccio token. Lifecycle scripts stay off, so no package code runs beside it.
+  - name: install
+    image: node:22
+    environment:
+      VERDACCIO_CI_TOKEN:
+        from_secret: verdaccio_ci_token
+    commands:
+      - bash scripts/update-docs.sh install
+
+  # Mounts the host's agy binary and Antigravity subscription state read-only (like gemini-mcp).
+  # Copies only auth/state into $HOME so root in CI never writes root-owned files to the host or
+  # inherits personal hooks/MCP/plugins. Runs before freeze, so only npm with --ignore-scripts has
+  # run in the workspace; nothing it writes reaches the default branch until check and publish pass.
+  - name: generate
+    image: node:22
+    volumes:
+      - /home/joke/.local/bin/agy:/usr/local/bin/agy:ro
+      - /home/joke/.gemini:/mnt/gemini:ro
+      - /home/joke/.config/antigravity:/mnt/antigravity:ro
+    commands:
+      - mkdir -p "$HOME/.gemini" "$HOME/.config/antigravity"
+      - 'if [ -d /mnt/gemini ]; then tar -C /mnt/gemini --exclude=brain --exclude=conversations --exclude=log --exclude=cache --exclude=crashes --exclude=tmp --exclude=config --exclude=annotations --exclude=presence --exclude=mcp --exclude=updater --exclude=bin --exclude="conversation_summaries.db*" --exclude=cli.log --exclude=history.jsonl --exclude=settings.json -cf - . | tar -C "$HOME/.gemini" -xf -; fi'
+      - 'if [ -d /mnt/antigravity ]; then cp -a /mnt/antigravity/. "$HOME/.config/antigravity/"; fi'
+      - chmod -R u+rwX "$HOME/.gemini" "$HOME/.config/antigravity"
+      - bash scripts/update-docs.sh generate
+
+  # Holds no secret: docs:version runs Docusaurus, which loads the installed packages' code. It runs after
+  # generate because that code can rewrite the workspace (update-docs.sh, .agents/ hooks, .git/config), so no
+  # later step that holds a secret may trust it; publish alone follows with a secret, from a fresh clone.
+  - name: freeze
+    image: node:22
+    commands:
+      - bash scripts/update-docs.sh freeze
+
+  # Holds no secret: it formats and builds what generate wrote, so that code reaches no credential.
+  - name: check
+    image: node:22
+    commands:
+      - bash scripts/check-docs.sh
+
+  # Holds GITHUB_TOKEN only, and runs nothing from the workspace: publish-docs.sh comes from a fresh clone of the default branch.
+  - name: publish
+    image: node:22
+    environment:
+      GITHUB_TOKEN:
+        from_secret: github_token
+    commands:
+      - 'basic_credential=$(printf "x-access-token:%s" "$GITHUB_TOKEN" | base64 -w0)'
+      - 'git -c "http.extraHeader=Authorization: Basic $basic_credential" clone --branch "$CI_REPO_DEFAULT_BRANCH" "https://github.com/$CI_REPO.git" /tmp/publish'
+      - cd /tmp/publish && bash /tmp/publish/scripts/publish-docs.sh "$CI_WORKSPACE"
+    # A deploy step goes here, after publish, once the Docs site has a host to deploy to.

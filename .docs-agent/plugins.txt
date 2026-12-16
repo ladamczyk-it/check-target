@@ -1,0 +1,2 @@
+# `agy plugin` arguments, one call per line, run in order before the agent starts. For example:
+# install https://github.com/owner/repo

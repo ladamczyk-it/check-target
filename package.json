@@ -1,0 +1,96 @@
+{
+  "name": "@ladamczyk/check-target",
+  "version": "0.1.0",
+  "description": "Suggest the latest safe TypeScript target from Browserslist coverage, threshold, and engine support caveats.",
+  "keywords": [
+    "cli",
+    "typescript",
+    "tsconfig",
+    "browserslist",
+    "target",
+    "ecmascript",
+    "ci",
+    "ai-agents",
+    "json"
+  ],
+  "homepage": "https://check-target.adamczyk.ovh",
+  "bugs": {
+    "url": "https://github.com/ladamczyk-it/check-target/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/ladamczyk-it/check-target.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Łukasz Adamczyk",
+    "url": "https://adamczyk.ovh/"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./lib/src/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./lib/index.js",
+  "types": "./lib/src/index.d.ts",
+  "bin": {
+    "check-target": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "scripts/postinstall.mjs"
+  ],
+  "scripts": {
+    "build": "rimraf ./bin ./lib && rolldown -c && tsc --emitDeclarationOnly && npm run build:targets -- --out ./lib/targets.fallback.json && chmod +x ./bin/cli.js",
+    "build:targets": "node ./scripts/build-targets.mjs",
+    "dev": "npm run build && node ./bin/cli.js",
+    "husky:pre-push": "run-s qoq:check test build",
+    "postinstall": "node ./scripts/postinstall.mjs",
+    "prepare": "husky",
+    "publish:full": "run-s husky:pre-push publish:release",
+    "publish:release": "npx --package semantic-release --package @semantic-release/changelog --package @semantic-release/git -y semantic-release",
+    "qoq:check": "qoq --check",
+    "qoq:fix": "qoq --fix",
+    "sort:packages:json": "npx -y sort-package-json 'package.json'",
+    "test": "vitest run",
+    "test:coverage": "npm run test -- --coverage"
+  },
+  "dependencies": {
+    "@ladamczyk/qoq-utils": "7.8.1",
+    "browserslist": "^4.25.0",
+    "cac": "7.1.1",
+    "caniuse-lite": "^1.0.30001800",
+    "picocolors": "1.1.1"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@ladamczyk/qoq-cli": "7.8.1",
+    "@ladamczyk/qoq-eslint-v9-ts": "7.8.1",
+    "@ladamczyk/qoq-eslint-v9-ts-react": "7.8.1",
+    "@ladamczyk/qoq-jscpd": "7.8.1",
+    "@ladamczyk/qoq-knip": "7.8.1",
+    "@ladamczyk/qoq-prettier-with-json-sort": "7.8.1",
+    "@mdn/browser-compat-data": "^6.0.0",
+    "@types/node": "^22",
+    "@vitest/coverage-v8": "5.1.2",
+    "dotenv": "18.0.10",
+    "husky": "9.1.7",
+    "npm-run-all2": "9.1.0",
+    "rimraf": "6.1.5",
+    "rolldown": "1.5.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
+    "npm": ">= 10"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
