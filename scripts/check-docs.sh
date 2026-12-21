@@ -34,7 +34,7 @@ done < <(git status --porcelain -z --untracked-files=all -- "${docs_paths[@]}")
 llms=website/static/llms.txt
 [ ! -e "$llms" ] || [ "$(head -c 2 "$llms")" = "# " ] || { echo "$llms must start with a '# <Tool>' heading" >&2; exit 1; }
 
-# qoq and the ESLint templates qoq.website.js loads come from the root node_modules; check holds no secret, and --ignore-scripts skips husky's prepare
+# qoq and the Oxlint templates qoq.website.js loads come from the root node_modules; check holds no secret, and --ignore-scripts skips husky's prepare
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build --if-present
 npm rebuild --ignore-scripts
