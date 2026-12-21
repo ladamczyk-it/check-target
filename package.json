@@ -62,9 +62,9 @@
   },
   "dependencies": {
     "@ladamczyk/qoq-utils": "8.0.0",
-    "browserslist": "4.29.6",
+    "browserslist": "4.30.0",
     "cac": "7.1.1",
-    "caniuse-lite": "1.0.30001834",
+    "caniuse-lite": "1.0.30001835",
     "picocolors": "1.1.1"
   },
   "devDependencies": {
@@ -79,7 +79,7 @@
     "@ladamczyk/qoq-oxlint-react": "8.0.0",
     "@ladamczyk/qoq-oxlint-ts": "8.0.0",
     "@ladamczyk/vitest-stderr-digest": "1.0.1",
-    "@mdn/browser-compat-data": "8.1.13",
+    "@mdn/browser-compat-data": "8.1.14",
     "@types/node": "^22",
     "@vitest/coverage-v8": "5.1.2",
     "dotenv": "18.0.10",
