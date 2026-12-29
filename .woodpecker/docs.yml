@@ -16,7 +16,7 @@ steps:
   # One trust level per step: each holds only the token its phase needs, and update-docs.sh refuses the others.
   # Holds only the Verdaccio token. Lifecycle scripts stay off, so no package code runs beside it.
   - name: install
-    image: node:22
+    image: node:24
     environment:
       VERDACCIO_CI_TOKEN:
         from_secret: verdaccio_ci_token
@@ -28,7 +28,7 @@ steps:
   # inherits personal hooks/MCP/plugins. Runs before freeze, so only npm with --ignore-scripts has
   # run in the workspace; nothing it writes reaches the default branch until check and publish pass.
   - name: generate
-    image: node:22
+    image: node:24
     volumes:
       - /home/joke/.local/bin/agy:/usr/local/bin/agy:ro
       - /home/joke/.gemini:/mnt/gemini:ro
@@ -44,19 +44,19 @@ steps:
   # generate because that code can rewrite the workspace (update-docs.sh, .agents/ hooks, .git/config), so no
   # later step that holds a secret may trust it; publish alone follows with a secret, from a fresh clone.
   - name: freeze
-    image: node:22
+    image: node:24
     commands:
       - bash scripts/update-docs.sh freeze
 
   # Holds no secret: it formats and builds what generate wrote, so that code reaches no credential.
   - name: check
-    image: node:22
+    image: node:24
     commands:
       - bash scripts/check-docs.sh
 
   # Holds GITHUB_TOKEN only, and runs nothing from the workspace: publish-docs.sh comes from a fresh clone of the default branch.
   - name: publish
-    image: node:22
+    image: node:24
     environment:
       GITHUB_TOKEN:
         from_secret: github_token

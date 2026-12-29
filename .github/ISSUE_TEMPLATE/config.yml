@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability or general contact
+    url: https://adamczyk.ovh/about
+    about: Do not open a public issue for security reports. Use the Security tab -> Report a vulnerability, or find contact details here.
