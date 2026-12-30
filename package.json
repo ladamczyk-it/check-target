@@ -48,6 +48,7 @@
     "build": "rimraf ./bin ./lib && rolldown -c && tsc --emitDeclarationOnly && npm run build:targets -- --out ./lib/targets.fallback.json && chmod +x ./bin/cli.js",
     "build:targets": "node ./scripts/build-targets.mjs",
     "dev": "npm run build && node ./bin/cli.js",
+    "diagrams:build": "node scripts/build-diagrams.mjs",
     "husky:pre-push": "run-s qoq:check test build",
     "postinstall": "node ./scripts/postinstall.mjs",
     "prepare": "husky",
