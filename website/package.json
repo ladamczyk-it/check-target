@@ -16,8 +16,8 @@
     "@docusaurus/faster": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
     "@docusaurus/theme-common": "3.10.2",
-    "@internal/docusaurus-theme": "2.9.4",
-    "@mdx-js/react": "3.1.1",
+    "@internal/docusaurus-theme": "2.10.0",
+    "@mdx-js/react": "3.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

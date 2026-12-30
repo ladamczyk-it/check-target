@@ -3,8 +3,8 @@
 # code that formatting and building run from agy's pages can reach none.
 set -euo pipefail
 
-# same five docs paths as publish-docs.sh; keep the two lists in step
-docs_paths=(website/docs website/versioned_docs website/versioned_sidebars website/versions.json website/static/llms.txt)
+# same seven docs paths as publish-docs.sh; keep the two lists in step
+docs_paths=(website/docs website/versioned_docs website/versioned_sidebars website/versions.json website/static/llms.txt docs/diagrams website/static/diagrams)
 
 if [ -z "$(git status --porcelain --untracked-files=all -- "${docs_paths[@]}")" ]; then
   echo "no docs change, skip"
@@ -20,12 +20,13 @@ if [ -n "$(find "${existing_paths[@]}" -type l)" ]; then
   exit 1
 fi
 
-# agy may write only .md pages and the stamp in index.mdx; the other three paths are the freeze's
+# agy may write only .md pages, the stamp in index.mdx, .mmd sources under docs/diagrams, and llms.txt;
+# compiled SVGs in website/static/diagrams are produced below by check-docs.sh, and the other three paths are the freeze's
 while IFS= read -r -d '' entry; do
   path="${entry:3}"
   case "$path" in
-    website/docs/index.mdx | website/docs/*.md | website/versioned_docs/* | website/versioned_sidebars/* | website/versions.json | website/static/llms.txt) ;;
-    *) echo "$path: only .md pages and website/docs/index.mdx may change under website/docs" >&2; exit 1 ;;
+    website/docs/index.mdx | website/docs/*.md | website/versioned_docs/* | website/versioned_sidebars/* | website/versions.json | website/static/llms.txt | docs/diagrams/*.mmd) ;;
+    *) echo "$path: only .md pages, website/docs/index.mdx, docs/diagrams/*.mmd and website/static/llms.txt may change" >&2; exit 1 ;;
   esac
   [ -f "$path" ] || { echo "$path: not a regular file" >&2; exit 1; }
 done < <(git status --porcelain -z --untracked-files=all -- "${docs_paths[@]}")
@@ -46,6 +47,9 @@ stamps=$(grep -o 'verified against \*\*`[^`]*` v[0-9.]*' website/docs/index.mdx 
 [ -n "$tag" ] && [ "$stamps" = "$tag" ] || { echo "website/docs/index.mdx must carry exactly one Docs stamp, $tag" >&2; exit 1; }
 
 npm run qoq:check
+if [ -n "$(git status --porcelain --untracked-files=all -- docs/diagrams)" ]; then
+  npm run diagrams:build
+fi
 npm run build --prefix website
 
 outside=$(git status --porcelain --untracked-files=all -- . "${docs_paths[@]/#/:!}")

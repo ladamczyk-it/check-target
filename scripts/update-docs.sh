@@ -99,7 +99,7 @@ site_url="https://${CI_REPO_NAME:-$(basename "$PWD")}.adamczyk.ovh"
 # and publish-docs.sh enforce, so they live here and close every prompt.
 agent=.docs-agent
 [ -f "$agent/docs.md" ] || { echo "$agent/docs.md is missing: sync it from cli-template" >&2; exit 1; }
-rules="You may write only .md under website/docs and the file website/static/llms.txt; in index.mdx change only the stamp line. Never touch website/src/pages: those Static pages belong to the maintainer.
+rules="You may write only .md under website/docs, .mmd under docs/diagrams, and the file website/static/llms.txt; in index.mdx change only the stamp line. Never touch website/src/pages: those Static pages belong to the maintainer.
 Pages are plain Docusaurus Markdown: no raw HTML tags, no JSX or MDX components, and no javascript:, data: or vbscript: links; code samples in fenced blocks are fine.
 Front matter holds plain YAML strings and lists only, no backslashes, and no key containing mdx.
 Write lint-clean Markdown; do not run formatting, linting, or website build commands, as the script formats, checks, and builds your changes after you finish.

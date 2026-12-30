@@ -21,3 +21,5 @@ npm-debug.log*
 !.claude/settings.json
 plans/*
 !website/.npmrc
+.qoq
+!website/.npmrc
