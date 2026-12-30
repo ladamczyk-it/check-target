@@ -10,8 +10,8 @@ tag="${CI_COMMIT_TAG:-}"
 [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "CI_COMMIT_TAG must match vX.Y.Z" >&2; exit 1; }
 [ -n "${GITHUB_TOKEN:-}" ] || { echo "GITHUB_TOKEN is required to publish the docs" >&2; exit 1; }
 
-# same five docs paths as check-docs.sh; keep the two lists in step
-docs_paths=(website/docs website/versioned_docs website/versioned_sidebars website/versions.json website/static/llms.txt)
+# same seven docs paths as check-docs.sh; keep the two lists in step
+docs_paths=(website/docs website/versioned_docs website/versioned_sidebars website/versions.json website/static/llms.txt docs/diagrams website/static/diagrams)
 
 fail() { echo "$1" >&2; exit 1; }
 
@@ -44,6 +44,30 @@ while IFS= read -r -d '' file; do
     *) cmp -s -- "$file" "$relative" || fail "$relative: only .md pages and index.mdx may change under website/docs" ;;
   esac
 done < <(find "$workspace/website/docs" -type f -print0)
+
+# diagrams may hold only .mmd sources and .svg outputs (no active content in SVGs)
+if [ -d "$workspace/docs/diagrams" ]; then
+  while IFS= read -r -d '' file; do
+    relative="${file#"$workspace/"}"
+    case "$relative" in
+      docs/diagrams/*.mmd) ;;
+      *) cmp -s -- "$file" "$relative" || fail "$relative: only .mmd files may change under docs/diagrams" ;;
+    esac
+  done < <(find "$workspace/docs/diagrams" -type f -print0)
+fi
+if [ -d "$workspace/website/static/diagrams" ]; then
+  while IFS= read -r -d '' file; do
+    relative="${file#"$workspace/"}"
+    case "$relative" in
+      website/static/diagrams/*.svg) ;;
+      *) cmp -s -- "$file" "$relative" || fail "$relative: only .svg files may change under website/static/diagrams" ;;
+    esac
+    # strip embedded base64 font payloads before scanning so random base64 substrings cannot false-positive
+    if sed -E 's/data:font\/woff2;base64,[A-Za-z0-9+\/=]+//g' "$file" | grep -qiE '<script|<foreignObject|javascript:|on[a-z]+='; then
+      fail "$relative: SVG may not contain scripts, foreignObject, javascript: URLs or event handlers"
+    fi
+  done < <(find "$workspace/website/static/diagrams" -type f -print0)
+fi
 
 # Docusaurus reads front matter with gray-matter: an `mdx.format` key there compiles a .md page as
 # MDX whatever markdown.format says, and a language after the opening `---` (`---js`) is eval'd.
