@@ -52,6 +52,8 @@ steps:
   - name: check
     image: node:24
     commands:
+      # diagrams:build renders Mermaid in a browser, which node:24 lacks
+      - apt-get update && apt-get install -y --no-install-recommends chromium
       - bash scripts/check-docs.sh
 
   # Holds GITHUB_TOKEN only, and runs nothing from the workspace: publish-docs.sh comes from a fresh clone of the default branch.
